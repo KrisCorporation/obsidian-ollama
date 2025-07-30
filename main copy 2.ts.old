@@ -1,0 +1,86 @@
+import { Plugin } from "obsidian";
+import * as d3 from "d3";
+
+export default class D3TablePlugin extends Plugin {
+  async onload() {
+    this.registerMarkdownCodeBlockProcessor("d3table", (source, el) => {
+      const data = parseMarkdownTable(source);
+      renderD3(el, data);
+      renderTable(el, data);
+    });
+  }
+}
+
+// Parser tableau Markdown
+function parseMarkdownTable(source: string): { [key: string]: string }[] {
+  const lines = source.trim().split("\n");
+  const headers = lines[0].split("|").map(h => h.trim()).filter(Boolean);
+  return lines.slice(2).map(line => {
+    const cells = line.split("|").map(c => c.trim()).filter(Boolean);
+    return Object.fromEntries(headers.map((h, i) => [h, cells[i]]));
+  });
+}
+
+// SVG D3
+function renderD3(el: HTMLElement, data: any[]) {
+  const width = 500;
+  const height = 50 * data.length + 20;
+  el.style.overflow = "visible";
+
+  const svg = d3.select(el)
+    .append("svg")
+    .attr("width", width)
+    .attr("height", height);
+
+  svg.selectAll("circle")
+    .data(data)
+    .enter()
+    .append("circle")
+    .attr("cx", 50)
+    .attr("cy", (_, i) => 40 + i * 50)
+    .attr("r", d => parseFloat(d["Valeur"]) || 20)
+    .attr("fill", d => d["Color"] || "steelblue");
+
+  svg.selectAll("text")
+    .data(data)
+    .enter()
+    .append("text")
+    .attr("x", 90)
+    .attr("y", (_, i) => 45 + i * 50)
+    .text(d => d["Nom"] ?? "Inconnu");
+}
+
+// Tableau HTML
+function renderTable(el: HTMLElement, data: any[]) {
+  if (data.length === 0) return;
+
+  const table = document.createElement("table");
+  table.style.marginTop = "1em";
+  table.style.borderCollapse = "collapse";
+  table.style.width = "100%";
+
+  const headers = Object.keys(data[0]);
+
+  const thead = table.createTHead();
+  const headRow = thead.insertRow();
+  headers.forEach(h => {
+    const th = document.createElement("th");
+    th.textContent = h;
+    th.style.border = "1px solid #ccc";
+    th.style.padding = "4px";
+    headRow.appendChild(th);
+  });
+
+  const tbody = table.createTBody();
+  data.forEach(row => {
+    const tr = tbody.insertRow();
+    headers.forEach(h => {
+      const td = tr.insertCell();
+      td.textContent = row[h];
+      td.style.border = "1px solid #ccc";
+      td.style.padding = "4px";
+    });
+  });
+
+  el.appendChild(table);
+}
