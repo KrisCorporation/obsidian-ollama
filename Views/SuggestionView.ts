@@ -15,7 +15,16 @@ import CanvasCloneLLMPlugin from "main";
 
 export const VIEW_TYPE_LLM_SUGGEST = "llm-suggestion-view";
 
+import { ChatHeader, ChatHistory } from "./components";
+
+// Ce que veux faire :
+// - Faire une meilleur sturcture du code
+//
+//
+//
+
 export class SuggestionView extends ItemView {
+	private header: ChatHeader;
 	plugin: CanvasCloneLLMPlugin;
 	container: HTMLElement;
 	chatHistory: Message[] = [];
@@ -44,13 +53,37 @@ export class SuggestionView extends ItemView {
 	}
 
 	async onOpen() {
-		// Partie graphique
+		// ============ Partie graphique ============
+
 		const { contentEl } = this;
 		contentEl.empty();
 
 		const header = contentEl.createEl("div", { cls: "llm-chat-header" });
 		const info = header.createDiv({ cls: "llm-chat-header-info" });
-		const test = header.createDiv({ text: "Test", cls: "bg-slate-500" });
+		//		const test = header.createDiv({ text: "Test", cls: "bg-slate-500" });
+
+		// HEADER PART
+
+		this.header = new ChatHeader(contentEl, {
+			onContextClick: () => {
+				// this.header.setContextButtonLoading(true);
+				const file = this.app.workspace.getActiveFile();
+				if (!file) {
+					new Notice("Aucune note active");
+					return;
+				}
+
+				this.currentNote = file;
+				this.chatHistory = [];
+				// await renderHistory();
+				await this.renderHistory.render(this.chatHistory);
+				new Notice(`Note active : ${file.name}`);
+				// this.notePathDisplay.setText(`Note active : ${file.path}`);
+				this.header.updateNotePath(file.path);
+				// this.header.setContextButtonLoading(false);s
+			},
+			initialNotePath: "Aucune note active",
+		});
 
 		const contextButton = info.createEl("button", {});
 		setIcon(contextButton, "file-plus");
@@ -98,18 +131,6 @@ export class SuggestionView extends ItemView {
 		setIcon(sendBtn, "send");
 		sendBtn.classList.add("llm-send-button");
 
-		contextButton.onclick = async () => {
-			const noteContent = await this.getActiveNoteContent();
-			if (noteContent) {
-				input.value = noteContent;
-				new Notice(
-					"Contenu de la note inséré dans le champ de saisie.",
-				);
-			} else {
-				new Notice("Aucun contenu trouvé dans la note active.");
-			}
-		};
-
 		const renderHistory = async () => {
 			chatHistoryDiv.empty();
 
@@ -133,19 +154,19 @@ export class SuggestionView extends ItemView {
 			chatHistoryDiv.scrollTop = chatHistoryDiv.scrollHeight;
 		};
 
-		contextButton.onclick = async () => {
-			const file = this.app.workspace.getActiveFile();
-			if (!file) {
-				new Notice("Aucune note active");
-				return;
-			}
+		// contextButton.onclick = async () => {
+		// 	const file = this.app.workspace.getActiveFile();
+		// 	if (!file) {
+		// 		new Notice("Aucune note active");
+		// 		return;
+		// 	}
 
-			this.currentNote = file;
-			this.chatHistory = [];
-			await renderHistory();
-			new Notice(`Note active : ${file.name}`);
-			this.notePathDisplay.setText(`Note active : ${file.path}`);
-		};
+		// 	this.currentNote = file;
+		// 	this.chatHistory = [];
+		// 	await renderHistory();
+		// 	new Notice(`Note active : ${file.name}`);
+		// 	this.notePathDisplay.setText(`Note active : ${file.path}`);
+		// };
 
 		const sendMessage = async () => {
 			const userMsg = input.value.trim();
@@ -325,6 +346,8 @@ export class SuggestionView extends ItemView {
 
 		renderHistory();
 	}
+
+	// ============ Gestion du Contexte ============
 
 	// Récupère le contexte global depuis le fichier fullcontext.md
 	async getFullContext(): Promise<string> {

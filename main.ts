@@ -1,5 +1,5 @@
 import { Notice, Plugin } from "obsidian";
-import { SuggestionView, VIEW_TYPE_LLM_SUGGEST } from "./Views/view";
+import { SuggestionView, VIEW_TYPE_LLM_SUGGEST } from "./Views/SuggestionView";
 import { showVisualDiffWithActions } from "_old/showDiff";
 import { DEFAULT_SETTINGS, OllamaSettings } from "types";
 import { OllamaSettingTab } from "./settings/SettingTab";
