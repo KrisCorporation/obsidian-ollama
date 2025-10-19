@@ -10,7 +10,7 @@ import {
 	setIcon,
 } from "obsidian";
 import { parseYaml } from "obsidian";
-import { Message, OllamaSettings } from "types";
+import { Message } from "types";
 import CanvasCloneLLMPlugin from "main";
 
 export const VIEW_TYPE_LLM_SUGGEST = "llm-suggestion-view";
@@ -23,7 +23,7 @@ export class SuggestionView extends ItemView {
 	private pendingAssistantIndex: number | null = null;
 	currentNote: TFile;
 	notePathDisplay: HTMLDivElement;
-	model: string = ""; // Modèle par défaut
+	model = ""; // Modèle par défaut
 
 	constructor(leaf: WorkspaceLeaf, plugin: any) {
 		super(leaf);
