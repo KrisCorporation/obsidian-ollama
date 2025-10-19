@@ -16,7 +16,7 @@ import CanvasCloneLLMPlugin from "main";
 export const VIEW_TYPE_LLM_SUGGEST = "llm-suggestion-view";
 
 import { ChatHeader, ChatHistory } from "./components";
-
+import { ContextService } from "services/ContextService";
 // Ce que veux faire :
 // - Faire une meilleur sturcture du code
 //
@@ -26,6 +26,7 @@ import { ChatHeader, ChatHistory } from "./components";
 export class SuggestionView extends ItemView {
 	private header: ChatHeader;
 	plugin: CanvasCloneLLMPlugin;
+	private chatHistoryDisplay: ChatHistory;
 	container: HTMLElement;
 	chatHistory: Message[] = [];
 	// pendingAssistantIndex: number;
@@ -33,6 +34,7 @@ export class SuggestionView extends ItemView {
 	currentNote: TFile;
 	notePathDisplay: HTMLDivElement;
 	model = ""; // Modèle par défaut
+	contextService: ContextService;
 
 	constructor(leaf: WorkspaceLeaf, plugin: any) {
 		super(leaf);
@@ -52,46 +54,53 @@ export class SuggestionView extends ItemView {
 		return "message-circle";
 	}
 
+	private async handleContextClick() {
+		this.header.setContextButtonLoading(true);
+
+		try {
+			const file = this.app.workspace.getActiveFile();
+			if (file) {
+				this.currentNote = file;
+				this.chatHistory = [];
+
+				const info = await this.contextService.getContextInfo();
+
+				console.log(info);
+				// Vider l'affichage
+				await this.chatHistoryDisplay.render(this.chatHistory);
+
+				this.header.updateNotePath(file.path);
+			}
+		} finally {
+			this.header.setContextButtonLoading(false);
+		}
+	}
+
 	async onOpen() {
 		// ============ Partie graphique ============
 
 		const { contentEl } = this;
 		contentEl.empty();
 
-		const header = contentEl.createEl("div", { cls: "llm-chat-header" });
-		const info = header.createDiv({ cls: "llm-chat-header-info" });
+		// const header = contentEl.createEl("div", { cls: "llm-chat-header" });
+		// const info = header.createDiv({ cls: "llm-chat-header-info" });
 		//		const test = header.createDiv({ text: "Test", cls: "bg-slate-500" });
 
 		// HEADER PART
 
 		this.header = new ChatHeader(contentEl, {
-			onContextClick: () => {
-				// this.header.setContextButtonLoading(true);
-				const file = this.app.workspace.getActiveFile();
-				if (!file) {
-					new Notice("Aucune note active");
-					return;
-				}
-
-				this.currentNote = file;
-				this.chatHistory = [];
-				// await renderHistory();
-				await this.renderHistory.render(this.chatHistory);
-				new Notice(`Note active : ${file.name}`);
-				// this.notePathDisplay.setText(`Note active : ${file.path}`);
-				this.header.updateNotePath(file.path);
-				// this.header.setContextButtonLoading(false);s
-			},
+			onContextClick: () => this.handleContextClick(),
 			initialNotePath: "Aucune note active",
 		});
 
-		const contextButton = info.createEl("button", {});
-		setIcon(contextButton, "file-plus");
+		this.chatHistoryDisplay = new ChatHistory(contentEl, this.app, this, {
+			maxMessages: 100,
+			autoScroll: true,
+		});
 
-		this.notePathDisplay = info.createEl("div", {
-			text:
-				this.app.workspace.getActiveFile()?.path ??
-				"Aucune note active.",
+		this.contextService = new ContextService(this.app, {
+			cacheResults: true,
+			maxContextSize: 50000,
 		});
 
 		const chatHistoryDiv = contentEl.createEl("div", {

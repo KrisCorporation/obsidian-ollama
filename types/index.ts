@@ -1,3 +1,5 @@
+export type { FrontmatterConfig } from "./Frontmatter";
+
 export interface OllamaSettings {
 	ollamaUrl: string;
 	model: string;

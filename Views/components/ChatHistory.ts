@@ -3,7 +3,7 @@
 // ========================================
 
 import { ItemView, MarkdownRenderer, TFile } from "obsidian";
-import type { Message } from "../../../types";
+import type { Message } from "types";
 
 interface ChatHistoryConfig {
 	maxMessages?: number; // Limite pour performance
