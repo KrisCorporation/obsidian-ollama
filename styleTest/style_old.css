@@ -1,0 +1,164 @@
+body {
+    --background-primary: #ffffff;
+    --background-secondary: #f7f7f7;
+    --background-modifier-hover: #eeeeee;
+    --background-modifier-border: #dddddd;
+    --text-normal: #333333;
+    --text-on-accent: #ffffff;
+    --interactive-accent: #007bff;
+    --interactive-accent-hover: #0056b3;
+    --font-text: Arial, sans-serif;
+    --font-monospace: "Courier New", Courier, monospace;
+}
+
+.view-content {
+    background: var(--background-secondary);
+    width: 500px;
+    height: 100vh;
+    /* overflow-y: auto; */
+    flex-direction: column;
+    display: flex;
+    /* padding: 1em; */
+}
+
+.llm-chat-header{
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.5em 1em;
+    background: var(--background-primary);
+    border-bottom: 1px solid var(--background-modifier-border);
+    overflow-y: auto;
+}
+
+.llm-chat-history {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    overflow-y: auto;
+    margin-top: 1em;
+    background: var(--background-secondary);
+    padding: 1em;
+    border-radius: 8px;
+
+    font-size: 0.9em;
+    /* border: 1px solid var(--background-modifier-border); */
+}
+
+.chat-message {
+    margin: 0.75em 0;
+    padding: 0.75em;
+    border-radius: 6px;
+    max-width: 75%;
+    white-space: normal;
+    line-height: 1.5;
+    box-shadow: var(--shadow-s);
+}
+
+.chat-message.user {
+    background-color: var(--interactive-accent);
+    color: var(--text-on-accent);
+    margin-left: auto;
+    text-align: right;
+    width: fit-content;
+    border-radius: 20px;
+
+    padding: 0.75em 1em;
+}
+
+.chat-message.assistant {
+    /* background-color: var(--background-primary); */
+    color: var(--text-normal);
+    margin-right: auto;
+    text-align: left;
+    padding: 0.75em 0;
+    /* max-width: 75%; */
+}
+
+.chat-message p {
+    margin: 0.3em 0 !important;
+}
+
+.chat-message ul,
+.chat-message ol {
+    margin: 0.4em 1.2em !important;
+    padding: 0;
+    white-space: normal;
+}
+
+.chat-message pre {
+    background: var(--background-modifier-hover);
+    padding: 0.5em;
+    border-radius: 4px;
+    overflow-x: auto;
+}
+
+.chat-message code {
+    font-family: var(--font-monospace);
+    font-size: 0.95em;
+}
+
+.llm-chat-input-wrapper {
+    display: flex;
+    gap: 0.5em;
+    margin-top: 1em;
+    /* align-items: center; */
+    flex-direction: column;
+    background-color: var(--background-primary);
+    margin: 1em;
+    border-radius: 20px;
+    overflow: hidden;
+    border: 1px solid var(--background-modifier-border);
+    align-items: flex-end;
+}
+
+.llm-chat-input-wrapper textarea {
+    /* flex: 1; */
+    resize: none;
+    border: none;
+    /* border-radius: 6px; */
+    padding: 0.6em;
+    background: var(--background-primary);
+    color: var(--text-normal);
+    font-family: var(--font-text);
+    line-height: 1.4;
+    overflow: hidden;
+    width: 100%;
+  outline: none;
+  box-shadow: none;
+  border: none; /* si tu veux aussi supprimer la bordure */
+  background: transparent; /* optionnel, si tu veux le rendre invisible */
+}
+
+.llm-actions-info{
+    display: flex;
+    align-items: center;
+    gap: 0.5em;
+    padding: 0.5em;
+    color: var(--text-normal);
+    border: var(--background-modifier-border) 1px solid;
+    border-radius: 100%;
+}
+
+.llm-chat-input-wrapper button {
+    background: var(--interactive-accent);
+    color: var(--text-on-accent);
+    border: none;
+    padding: 0.5em 0.5em;
+    border-radius: 6px;
+    cursor: pointer;
+    /* font-weight: 500; */
+    transition: background-color 0.2s ease;
+}
+
+.llm-actions {
+    display: flex;
+    gap: 0.5em;
+    padding: 0.5em;
+    /* flex-direction: row; */
+    align-items: center;
+}
+
+.llm-chat-input-wrapper button:hover {
+    background: var(--interactive-accent-hover);
+}

@@ -1,0 +1,96 @@
+<html>
+
+<head>
+    <title>My Web Page</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="stylesheet" type="text/css" href="styles.css">
+    <link rel="stylesheet" type="text/css" href="additionnal.css">
+
+</head>
+
+<body>
+    <div class="view-content">
+        <div class="llm-chat-header">
+            <div class="llm-chat-header-info">
+                <button>
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24"
+                        viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                        stroke-linejoin="round" class="svg-icon lucide-file-plus">
+                        <path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"></path>
+                        <path d="M14 2v4a2 2 0 0 0 2 2h4"></path>
+                        <path d="M9 15h6"></path>
+                        <path d="M12 18v-6"></path>
+                    </svg>
+                </button>
+                <div>Note active : Test ai/Test Informatique 1.md</div>
+            </div>
+            <div class="bg-slate-500">Test</div>
+        </div>
+        <div class="llm-chat-history">
+            <div class="chat-message user">
+                <div>
+                    <p dir="auto">Salut,<br>
+                        Fait moi un résumer avec des bullet points</p>
+                </div>
+            </div>
+            <div class="chat-message assistant">
+                <div>
+                    <p dir="auto">Absolument ! Voici un résumé concis avec des bullet points :</p>
+                    <p dir="auto"><strong>Résumé :</strong></p>
+                    <p dir="auto">La gestion actuelle de la charge de travail est caractérisée par une instabilité des
+                        priorités, entraînant une surcharge et un manque de concentration. Il est crucial d'améliorer
+                        l'alignement entre les équipes et la concertation pour une gestion plus efficace.</p>
+                    <p dir="auto"><strong>Points clés :</strong></p>
+                    <ul>
+                        <li dir="auto"><strong>Instabilité des priorités :</strong> Changements fréquents de priorités,
+                            surcharge et manque de concentration.</li>
+                        <li dir="auto"><strong>Besoin d'alignement :</strong> Alignement des priorités entre les équipes
+                            et amélioration de la concertation.</li>
+                        <li dir="auto"><strong>Réduction du travail d'urgence :</strong> Optimisation de la gestion des
+                            tâches pour éviter la pression.</li>
+                        <li dir="auto"><strong>Proposition d'actions correctives :</strong>
+                            <ul>
+                                <li dir="auto">Mettre en place un système de suivi des priorités.</li>
+                                <li dir="auto">Développer une méthodologie de gestion de projet.</li>
+                                <li dir="auto">Renforcer la communication inter-équipes.</li>
+                                <li dir="auto">Mettre en place un système de gestion des tâches.</li>
+                                <li dir="auto">Automatiser les tâches répétitives.</li>
+                                <li dir="auto">Définir des KPI.</li>
+                                <li dir="auto">Former les équipes aux bonnes pratiques.</li>
+                            </ul>
+                        </li>
+                    </ul>
+                    <p dir="auto">N'hésitez pas à me demander d'approfondir un point ou de proposer d'autres actions !
+                    </p>
+                </div>
+            </div>
+        </div>
+        <div class="llm-chat-input-wrapper"><textarea rows="1"
+                placeholder="Pose une question ou donne une instruction à l'IA…" style="height: 52px;"></textarea>
+            <div class="llm-actions-info">
+                <div class="llm-info-list">
+                    <div class="llm-current-model">gemma3:1b</div>
+                </div><button class="llm-send-button"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24"
+                        viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                        stroke-linejoin="round" class="svg-icon lucide-send">
+                        <path
+                            d="M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z">
+                        </path>
+                        <path d="m21.854 2.147-10.94 10.939"></path>
+                    </svg></button>
+            </div>
+        </div><button>🔄 Réinitialiser la conversation</button><button>Remplacer la sélection par la dernière
+            réponse</button>
+    </div>
+    <script>
+        const textarea = document.getElementById('autoTextarea');
+        textarea.addEventListener('input', () => {
+            textarea.style.height = 'auto';
+            textarea.style.height = textarea.scrollHeight + 'px';
+        });
+    </script>
+
+</body>
+
+</html>

@@ -1,0 +1,22 @@
+body {
+    --background-primary: #ffffff;
+    --background-secondary: #f7f7f7;
+    --background-modifier-hover: #eeeeee;
+    --background-modifier-border: #dddddd;
+    --text-normal: #333333;
+    --text-on-accent: #ffffff;
+    --interactive-accent: #007bff;
+    --interactive-accent-hover: #0056b3;
+    --font-text: Arial, sans-serif;
+    --font-monospace: "Courier New", Courier, monospace;
+}
+
+.view-content {
+    background: var(--background-secondary);
+    width: 500px;
+    height: 100vh;
+    /* overflow-y: auto; */
+    flex-direction: column;
+    display: flex;
+    /* padding: 1em; */
+}

@@ -6,8 +6,11 @@
 	"scripts": {
 		"dev": "node esbuild.config.mjs",
 		"dev2": "vite build --watch",
-		"build": "tsc -noEmit -skipLibCheck && node esbuild.config.mjs production",
-		"version": "node version-bump.mjs && git add manifest.json versions.json"
+		"build:css": "npx @tailwindcss/cli -i ./Styles/input.css -o ./styles.css",
+		"dev:css": "npx @tailwindcss/cli -i ./Styles/input.css -o ./styles.css --watch",
+		"build": "npm run build:css && tsc -noEmit -skipLibCheck && node esbuild.config.mjs production",
+		"version": "node version-bump.mjs && git add manifest.json versions.json",
+		"testUI": "npx concurrently \"reload -b -d styleTest\" \"npx @tailwindcss/cli -i ./input.css -o ./styleTest/styles.css --watch\""
 	},
 	"keywords": [],
 	"author": "",
@@ -16,13 +19,27 @@
 		"@types/node": "^16.11.6",
 		"@typescript-eslint/eslint-plugin": "5.29.0",
 		"@typescript-eslint/parser": "5.29.0",
+		"autoprefixer": "^10.4.21",
 		"builtin-modules": "3.3.0",
 		"esbuild": "^0.25.5",
 		"obsidian": "latest",
+		"postcss": "^8.5.6",
+		"tailwindcss": "^4.1.11",
 		"tslib": "2.4.0",
 		"typescript": "4.7.4"
 	},
 	"dependencies": {
-		"d3": "^7.9.0"
-	}
+		"@tailwindcss/cli": "^4.1.11",
+		"d3": "^7.9.0",
+		"diff": "^8.0.2"
+	},
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/obsidianmd/obsidian-sample-plugin.git"
+	},
+	"type": "commonjs",
+	"bugs": {
+		"url": "https://github.com/obsidianmd/obsidian-sample-plugin/issues"
+	},
+	"homepage": "https://github.com/obsidianmd/obsidian-sample-plugin#readme"
 }
