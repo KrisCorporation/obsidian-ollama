@@ -16,11 +16,13 @@ export class ChatHistory {
 	private view: ItemView;
 	private config: ChatHistoryConfig;
 	private messageElements: Map<number, HTMLElement> = new Map();
+	private actionFcn: (idx: number) => void;
 
 	constructor(
 		parent: HTMLElement,
 		app: any,
 		view: ItemView,
+		actionFcn: (idx: number) => void,
 		config: ChatHistoryConfig = {},
 	) {
 		this.element = this.createContainer(parent);
@@ -30,6 +32,7 @@ export class ChatHistory {
 			maxMessages: config.maxMessages ?? 100,
 			autoScroll: config.autoScroll ?? true,
 		};
+		this.actionFcn = actionFcn;
 	}
 
 	private createContainer(parent: HTMLElement): HTMLElement {
@@ -69,22 +72,22 @@ export class ChatHistory {
 	 */
 	private async renderMessage(msg: Message, index: number): Promise<void> {
 		const msgDiv = this.element.createDiv({
-			cls: `chat-message chat-message--${msg.role}`,
+			cls: `chat-message ${msg.role}`,
 		});
 
 		// Data attribute pour identifier le message
 		msgDiv.setAttribute("data-message-index", index.toString());
 
-		// Conteneur pour le contenu
+		// Conteneur pour le continfoinfoenu
 		const contentDiv = msgDiv.createDiv({
 			cls: "chat-message__content",
 		});
 
 		// Avatar/icône du rôle
-		const avatar = msgDiv.createDiv({
-			cls: "chat-message__avatar",
-		});
-		avatar.textContent = msg.role === "user" ? "👤" : "🤖";
+		// const avatar = msgDiv.createDiv({
+		// 	cls: "chat-message__avatar",
+		// });
+		// avatar.textContent = msg.role === "user" ? "👤" : "🤖";
 
 		// Rendu markdown du contenu
 		await MarkdownRenderer.renderMarkdown(
@@ -96,6 +99,11 @@ export class ChatHistory {
 
 		// Ajouter des classes spéciales pour certains contenus
 		this.applyContentClasses(contentDiv, msg.content);
+
+		// Ajouter les boutons d'action pour les messages de l'IA
+		if (msg.role === "assistant") {
+			await this.addMessageActions(msgDiv, msg.content, index);
+		}
 
 		// Stocker la référence
 		this.messageElements.set(index, msgDiv);
@@ -159,7 +167,7 @@ export class ChatHistory {
 	 */
 	async addMessage(msg: Message, index: number): Promise<void> {
 		const msgDiv = this.element.createDiv({
-			cls: `chat-message chat-message--${msg.role}`,
+			cls: `chat-message ${msg.role}`,
 		});
 
 		msgDiv.setAttribute("data-message-index", index.toString());
@@ -168,10 +176,10 @@ export class ChatHistory {
 			cls: "chat-message__content",
 		});
 
-		const avatar = msgDiv.createDiv({
-			cls: "chat-message__avatar",
-		});
-		avatar.textContent = msg.role === "user" ? "👤" : "🤖";
+		// const avatar = msgDiv.createDiv({
+		// 	cls: "chat-message__avatar",
+		// });
+		// avatar.textContent = msg.role === "user" ? "👤" : "🤖";
 
 		await MarkdownRenderer.renderMarkdown(
 			msg.content,
@@ -182,6 +190,10 @@ export class ChatHistory {
 
 		this.applyContentClasses(contentDiv, msg.content);
 		this.messageElements.set(index, msgDiv);
+
+		if (msg.role === "assistant") {
+			await this.addMessageActions(msgDiv, msg.content, index);
+		}
 
 		if (this.config.autoScroll) {
 			this.scrollToBottom();
@@ -206,6 +218,44 @@ export class ChatHistory {
 	 */
 	private scrollToBottom(): void {
 		this.element.scrollTop = this.element.scrollHeight;
+	}
+
+	private async addMessageActions(
+		msgDiv: HTMLElement,
+		content: string,
+		index: number,
+	): Promise<void> {
+		const actionsDiv = msgDiv.createDiv({
+			cls: "chat-message__actions",
+		});
+
+		// Bouton copier
+		const copyBtn = actionsDiv.createEl("button", {
+			cls: "chat-message__action-btn chat-message__action-copy",
+			title: "Copier le message",
+		});
+		copyBtn.innerHTML = "📋 Copier";
+		copyBtn.addEventListener("click", async () => {
+			await navigator.clipboard.writeText(content);
+			copyBtn.textContent = "✅ Copié !";
+			setTimeout(() => {
+				copyBtn.innerHTML = "📋 Copier";
+			}, 2000);
+		});
+
+		// Bouton insérer
+		const insertBtn = actionsDiv.createEl("button", {
+			cls: "chat-message__action-btn chat-message__action-insert",
+			title: "Insérer dans l'éditeur",
+		});
+		insertBtn.innerHTML = "➕ Insérer";
+		insertBtn.addEventListener("click", async () => {
+			this.actionFcn(index);
+			insertBtn.textContent = "✅ Inséré !";
+			setTimeout(() => {
+				insertBtn.innerHTML = "➕ Insérer";
+			}, 2000);
+		});
 	}
 
 	/**

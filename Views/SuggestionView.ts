@@ -73,10 +73,16 @@ export class SuggestionView extends ItemView {
 			onContextClick: () => this.handleContextClick(),
 		});
 
-		this.chatHistoryDisplay = new ChatHistory(contentEl, this.app, this, {
-			maxMessages: 100,
-			autoScroll: true,
-		});
+		this.chatHistoryDisplay = new ChatHistory(
+			contentEl,
+			this.app,
+			this,
+			(idx: number) => this.editorModification(idx),
+			{
+				maxMessages: 100,
+				autoScroll: true,
+			},
+		);
 
 		this.input = new ChatInput(
 			contentEl,
@@ -125,6 +131,42 @@ export class SuggestionView extends ItemView {
 		this.contextService?.clearCache();
 	}
 
+	private editorModification(idx: number) {
+		console.log(this.chatHistory[idx]);
+
+		const mdView = this.app.workspace
+			.getLeavesOfType("markdown")
+			.map((leaf) => leaf.view as MarkdownView)
+			.find(
+				(view) =>
+					view.file?.path ===
+					this.app.workspace.getActiveFile()?.path,
+			);
+
+		const editor = mdView?.editor;
+
+		if (!editor) {
+			new Notice("❌ Aucun éditeur Markdown actif.");
+			return;
+		}
+
+		// Trouver le dernier message de l'assistant
+		const lastAssistantMsg = this.chatHistory[idx];
+
+		if (!lastAssistantMsg) {
+			new Notice("❌ Aucune réponse de l'IA à appliquer.");
+			return;
+		}
+
+		try {
+			editor.replaceSelection(lastAssistantMsg.content);
+			new Notice("✅ Texte remplacé dans l'éditeur");
+		} catch (error) {
+			new Notice(`❌ Erreur lors du remplacement : ${error.message}`);
+			console.error("Erreur lors du remplacement:", error);
+		}
+	}
+
 	// ========================================
 	// EVENT HANDLERS - BOUTONS
 	// ========================================
@@ -143,14 +185,14 @@ export class SuggestionView extends ItemView {
 
 		try {
 			this.currentNote = file;
-			const content = await this.contextService.getActiveNoteContent();
+			// const content = await this.contextService.getActiveNoteContent();
 
 			// Réinitialiser la conversation
 			this.chatHistory = [];
 			await this.chatHistoryDisplay.render(this.chatHistory);
 
 			// Charger le contenu dans l'input
-			this.input.setValue(content);
+			// this.input.setValue(content);
 			this.header.updateNotePath(file.path);
 
 			new Notice(`✅ Note active : ${file.name}`);

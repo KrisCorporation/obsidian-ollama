@@ -3,6 +3,7 @@ import { SuggestionView, VIEW_TYPE_LLM_SUGGEST } from "./Views/SuggestionView";
 import { showVisualDiffWithActions } from "_old/showDiff";
 import { DEFAULT_SETTINGS, OllamaSettings } from "types";
 import { OllamaSettingTab } from "./settings/SettingTab";
+import "./styles.css";
 
 export default class CanvasCloneLLMPlugin extends Plugin {
 	settings: OllamaSettings;
